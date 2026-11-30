@@ -27,9 +27,11 @@ with lib;
 
   time.timeZone = "US/Pacific";
 
-  # because they dropped support for P620 >.>
-  hardware.nvidia.open = false;
-  hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+  # Use this set for P620. Note that they dropped support for P620 for later ones >.>
+  # hardware.nvidia.open = false;
+  # hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+
+  hardware.nvidia.open = true;
   services.xserver.videoDrivers = [ "nvidia" ];
   services.xserver.dpi = 224;
 
