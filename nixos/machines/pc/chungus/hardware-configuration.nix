@@ -34,6 +34,24 @@
     fsType = "zfs";
   };
 
+  fileSystems."/opt/games" = {
+    device = "rpool/games";
+    fsType = "zfs";
+    options = [
+      "nofail" # Prevents boot failure if the drive is unplugged
+    ];
+  };
+
+  systemd.services."opt-games-group" = {
+    description = "Set group of /opt/games";
+    after = ["opt-games.mount"];
+    wantedBy = ["opt-games.mount"];
+    script = ''
+      chown :gamers /opt/games
+      chmod 775 /opt/games
+    '';
+  };
+
   fileSystems."/nix" = {
     device = "rpool/nix";
     fsType = "zfs";

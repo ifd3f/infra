@@ -73,6 +73,9 @@ in
       # Pre-create some default groups.
       users.groups.automaton = { };
       users.groups.users = { };
+      users.groups.gamers = {
+        gid = 420;
+      };
     }
 
     (mkUserModule "astrid" {
@@ -84,6 +87,7 @@ in
         "dialout"
         "dnsmasq-extra-hosts"
         "docker"
+        "gamers"
         "i2c"
         "jackaudio"
         "libvirtd"
