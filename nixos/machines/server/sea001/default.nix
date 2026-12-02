@@ -12,6 +12,7 @@ with lib;
 
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
+    ./net.nix
   ];
 
   astral = {
