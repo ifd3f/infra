@@ -11,17 +11,28 @@ in
 {
   options = {
     hostConfig.ip = {
-      wan4 = mkIPOption "WAN IPv4 assigned by Contabo";
-      wan6 = mkIPOption "WAN IPv6 assigned by Contabo";
-      wg = mkIPOption "IPv6 of the VPN interface";
+      pub4 = mkIPOption "Publicly accessible IPv4";
+      pubPrefix6 = mkOption {
+        description = "First 8 bytes of IPv6 address, without ::";
+        type = types.str;
+      };
+      intraVIPPrefix6 = mkOption {
+        description = "First 8 bytes of intranet IPv6 VIP prefix, without ::";
+        type = types.str;
+      };
+      facadeSuffix6 = mkOption {
+        description = "FACADENET IPv6 VIP suffix of this host specifically";
+        type = types.str;
+      };
     };
   };
 
   config = {
     hostConfig.ip = {
-      wan4 = "154.53.59.80";
-      wan6 = "2605:a141:2108:6306::1";
-      wg = "fd33:db02:4c5f:f00::1";
+      pub4 = "154.53.59.80"; # contabo provided
+      pubPrefix6 = "2605:a141:2108:6306"; # contabo provided
+      intraVIPPrefix6 = "fd33:db02:4c5f:0";
+      facadeSuffix6 = "fa:cade:1:1";
     };
 
     networking.useDHCP = false;
@@ -33,16 +44,18 @@ in
       matchConfig.Name = "ens18";
 
       address = [
-        "${config.hostConfig.ip.wan4}/21"
-        "${config.hostConfig.ip.wan6}/64"
+        "${config.hostConfig.ip.pub4}/21" # contabo says /21
+        "${config.hostConfig.ip.pubPrefix6}::1:1/128" # host itself
+        "${config.hostConfig.ip.pubPrefix6}:1337:babe:fa:cade/128" # "anycasted" VPN endpoint. TODO: only allow 51820 on this ip6
       ];
 
       gateway = [
-        "154.53.56.1"
-        "fe80::1"
+        "154.53.56.1" # contabo says
+        "fe80::1" # contabo says
       ];
 
       domains = [
+        # cloudflare DNS
         "1.0.0.1"
         "1.1.1.1"
         "2606:4700:4700::1001"
@@ -50,17 +63,27 @@ in
       ];
     };
 
-    systemd.network.networks.wgwan = {
-      matchConfig.Name = "wgwan";
+    systemd.network.networks.facadenet = {
+      matchConfig.Name = "facadenet";
+
+      networkConfig = {
+        IPv4Forwarding = true;
+        IPv6Forwarding = true;
+        IPMasquerade = "both";
+        LinkLocalAddressing = true; # contabo gw is link-local
+      };
 
       address = [
-        "${config.hostConfig.ip.wg}/64"
+        "${config.hostConfig.ip.intraVIPPrefix6}:${config.hostConfig.ip.facadeSuffix6}/96"
+        "${config.hostConfig.ip.intraVIPPrefix6}:fa:cade::1/96"
+        "${config.hostConfig.ip.pubPrefix6}:${config.hostConfig.ip.facadeSuffix6}/96"
+        "${config.hostConfig.ip.pubPrefix6}:fa:cade::1/96"
       ];
     };
 
-    systemd.network.netdevs.wgwan = {
+    systemd.network.netdevs.facadenet = {
       netdevConfig = {
-        Name = "wgwan";
+        Name = "facadenet";
         Kind = "wireguard";
       };
 
@@ -73,7 +96,10 @@ in
       wireguardPeers = [
         {
           PublicKey = "T9d1eHhKunjjDvloQcngrNPleo/8NgOUUAhGGnsXnHI=";
-          AllowedIPs = "fd33:db02:4c5f:f00::c:1/128";
+          AllowedIPs = [
+            "${config.hostConfig.ip.intraVIPPrefix6}:fa:cade:c:1/128"
+            "${config.hostConfig.ip.pubPrefix6}:fa:cade:c:1/128"
+          ];
         }
       ];
     };
