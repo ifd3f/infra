@@ -5,10 +5,14 @@
     ps:
     with ps;
     lib.optionals ps.stdenv.hostPlatform.isLinux [
+      dolphin-emu
       gamescope
       lutris
-      prismlauncher
       openttd-jgrpp
+      pcsx2
+      prismlauncher
+      rpcs3
+      steam
     ];
 
   nixos = {
