@@ -10,7 +10,6 @@
       discord-canary
       element-desktop
       gajim # xmpp
-      hexchat # irc
       slack
       slack-term
       zoom-us
