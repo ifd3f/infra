@@ -7,8 +7,7 @@
     lib.optionals ps.stdenv.hostPlatform.isLinux [
       chirp
       dmrconfig
-      gnuradio
-      gnuradio
+      # gnuradio # TODO: disabled bc of pyqtgraph bork in 26.11
       hackrf
       qdmr
       sdrpp
