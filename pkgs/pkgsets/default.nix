@@ -142,7 +142,8 @@ in
             {
               environment.systemPackages = pkgsetConfig.selector pkgs;
               fonts.packages = pkgsetConfig.fonts pkgs;
-              services.flatpak.packages = pkgsetConfig.flatpaks;
+              # TODO: fix
+              # services.flatpak.packages = pkgsetConfig.flatpaks;
             }
           ])
         ) allPkgSets

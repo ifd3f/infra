@@ -6,7 +6,6 @@
 }:
 with lib;
 {
-  # TODO: stop repreating so much shit
   _class = "nixos";
 
   imports = [
@@ -14,34 +13,25 @@ with lib;
     "${modulesPath}/installer/cd-dvd/channel.nix"
   ];
 
+  networking.networkmanager.enable = true;
+  networking.hostName = "rescuedisk";
+  networking.hostId = "8290ce11";
+
   users.mutableUsers = false;
 
-  users.users.astrid = {
-    isNormalUser = true;
-    group = "astrid";
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEl4yuE1X4IqjBqt/enMyZFZKJQLxeq34BTCNqey59aZ astrid@chungus"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID3JIveqKo7ld4F/f+kR0n862Thm42cXrP3daFzyH2rW astrid@nyacbook-nyair.lan"
-    ];
-  };
-  users.groups.astrid = { };
-
-  # networking.supplicant."wlan0".configFile.path = "/wpa_supplicant.conf";
-
-  services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      PermitRootLogin = "no";
+  astral = {
+    roles.common.enable = true;
+    zfs-utils.enable = true;
+    pkgsets = {
+      basics.enable = true;
+      cli-env.enable = true;
+      utils.enable = true;
     };
   };
 
-  # Open ports in the firewall.
-  networking.firewall = {
-    enable = true;
-    allowedTCPPorts = [ 22 ];
-  };
+  services.tailscale.enable = true;
 
+  # extra packages
   environment.systemPackages = with pkgs; [
     fio
   ];
